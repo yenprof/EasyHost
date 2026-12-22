@@ -72,14 +72,6 @@ Enter command arguments one per line. Environment variables use one `KEY=value` 
 - Processes are started with executable and argument arrays, with shell execution disabled.
 - API errors include corrective guidance where the issue is actionable. Settings remain on this machine. Logs are held in memory, capped at 2,000 entries total (with up to 1,000 returned per query), and cleared when EasyHost exits.
 
-## Vercel deployment
-
-Vercel Hobby can host the built Vite frontend, but it cannot run the complete EasyHost manager. The UI currently uses same-origin API and WebSocket paths, so deploying only the frontend does not connect it to your local EasyHost process. The manager also launches processes, reads project folders, and reports hardware on its own host; a Vercel deployment cannot access those resources on your computer.
-
-Vercel Functions can run an Express API, but they are bounded function invocations rather than a persistent local process manager. Their filesystem is read-only except for temporary instance-local `/tmp` storage, and function state is not shared reliably between instances. WebSockets are supported with Fluid Compute, but connections still end when a function reaches its duration limit and clients must reconnect. Making the full app remotely accessible would require a separately hosted, persistent backend with durable storage and authentication; do not expose the current local-only manager API publicly.
-
-See Vercel's current guidance for [Vite](https://vercel.com/docs/frameworks/frontend/vite), [Express](https://vercel.com/docs/frameworks/backend/express), [function filesystem support](https://vercel.com/docs/functions/runtimes#file-system-support), [function limits](https://vercel.com/docs/functions/limitations), and [WebSockets](https://vercel.com/docs/functions/websockets).
-
 ## Tests and checks
 
 ```powershell
