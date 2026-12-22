@@ -189,7 +189,7 @@ const statsTimer = setInterval(async () => {
     try {
       const pids = manager.list().filter((server) => server.status === "running" && server.type !== "static" && server.pid !== null)
         .map((server) => server.pid!);
-      manager.setProcessMetrics(await collectProcessMetrics(pids));
+      if (pids.length) manager.setProcessMetrics(await collectProcessMetrics(pids));
     } catch (error) {
       console.error(`Per-server process stats unavailable: ${errorMessage(error)}`);
     }

@@ -35,12 +35,16 @@ export class ServerManager extends EventEmitter {
 
   setSettings(settings: AppSettings): void { this.settings = settings; }
   setProcessMetrics(metrics: Map<number, { cpuPercent: number; memoryBytes: number }>): void {
+    let changed = false;
     for (const state of this.runtime.values()) {
       const metric = state.process?.pid ? metrics.get(state.process.pid) : undefined;
-      state.cpuPercent = metric?.cpuPercent ?? null;
-      state.memoryBytes = metric?.memoryBytes ?? null;
+      const cpuPercent = metric?.cpuPercent ?? null;
+      const memoryBytes = metric?.memoryBytes ?? null;
+      if (state.cpuPercent !== cpuPercent || state.memoryBytes !== memoryBytes) changed = true;
+      state.cpuPercent = cpuPercent;
+      state.memoryBytes = memoryBytes;
     }
-    this.emit("change");
+    if (changed) this.emit("change");
   }
   list(): ServerSnapshot[] {
     return this.servers.map((server) => {
@@ -190,21 +194,17 @@ export class ServerManager extends EventEmitter {
   }
   async stopAll(): Promise<void> { await Promise.all(this.list().map((server) => this.stop(server.id))); }
   logs(serverId?: string): LogEntry[] {
-    return (this.logBuffer.get(serverId ?? "") ?? (serverId ? [] : this.allLogs)).slice(-1000);
+    const entries = serverId ? this.allLogs.filter((entry) => entry.serverId === serverId) : this.allLogs;
+    return entries.slice(-1000);
   }
 
   private readonly allLogs: LogEntry[] = [];
-  private readonly logBuffer = new Map<string, LogEntry[]>();
   private log(state: RuntimeState, stream: LogEntry["stream"], chunk: Buffer | string): void {
     const lines = chunk.toString().split(/\r?\n/).filter(Boolean);
     for (const message of lines) {
       const entry: LogEntry = { serverId: state.server.id, serverName: state.server.name, timestamp: Date.now(), stream, message };
       this.allLogs.push(entry);
       if (this.allLogs.length > 2000) this.allLogs.shift();
-      const entries = this.logBuffer.get(state.server.id) ?? [];
-      entries.push(entry);
-      if (entries.length > 1000) entries.shift();
-      this.logBuffer.set(state.server.id, entries);
       this.emit("log", entry);
     }
   }

@@ -44,7 +44,7 @@ Enter command arguments one per line. Environment variables use one `KEY=value` 
 - Static file paths are resolved inside the selected project folder. Requests that resolve through a symlink outside that folder are denied.
 - Starting custom commands, binding to a non-loopback address, and deleting a server require confirmation.
 - Processes are started with executable and argument arrays, with shell execution disabled.
-- API errors include corrective guidance where the issue is actionable. Settings remain on this machine. Logs are held in memory, capped, and cleared when EasyHost exits.
+- API errors include corrective guidance where the issue is actionable. Settings remain on this machine. Logs are held in memory, capped at 2,000 entries total (with up to 1,000 returned per query), and cleared when EasyHost exits.
 
 ## Vercel deployment
 

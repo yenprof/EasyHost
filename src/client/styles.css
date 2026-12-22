@@ -57,7 +57,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--canvas); }
+body { margin: 0; min-height: 100vh; background: var(--canvas); }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -295,20 +295,21 @@ a { color: inherit; }
 
 /* Settings */
 .settings-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1000px; }
-.settings-panel { padding: 18px; }
+.settings-panel { min-width: 0; padding: 18px; }
 .settings-title { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 12px; }
+.settings-title > div:last-child { min-width: 0; }
 .settings-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 31px; height: 31px; color: var(--teal); border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); }
 .settings-title h2 { margin: 1px 0 0; color: var(--text); font-size: 12px; font-weight: 650; }
 .settings-title p { margin: 5px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.45; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 58px; border-top: 1px solid var(--line); }
-.setting-row > span { display: flex; flex-direction: column; gap: 4px; }
+.setting-row > span { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
 .setting-row strong { color: var(--text); font-size: 10px; font-weight: 600; }
 .setting-row small { color: var(--text-muted); font-size: 9px; }
 .setting-row input[type="number"] { width: 70px; height: 32px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--text); background: var(--surface-soft); text-align: right; font: 11px var(--mono); }
 .percent-input { position: relative; }
 .percent-input input[type="number"] { padding-right: 22px; }
 .percent-input > span { position: absolute; top: 9px; right: 8px; color: var(--text-muted); font: 10px var(--mono); pointer-events: none; }
-.theme-choices { display: flex; gap: 7px; padding-top: 8px; }
+.theme-choices { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 8px; }
 .theme-choice { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 95px; height: 36px; border: 1px solid var(--line); border-radius: 5px; color: var(--text-secondary); background: var(--surface); font-size: 10px; cursor: pointer; }
 .theme-choice.active { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
 .address-list { display: flex; flex-wrap: wrap; gap: 7px; }
