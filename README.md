@@ -1,0 +1,67 @@
+# EasyHost
+
+EasyHost is a local dashboard for configuring, running, and monitoring development servers. Its API binds to `127.0.0.1`; server definitions and preferences are saved in `data/settings.json`.
+
+## Requirements
+
+- Node.js 22 or newer (use an active LTS release)
+- npm
+- The runtime needed by each project you want to run (for example Node.js, PHP, or Python)
+
+## Run locally
+
+```powershell
+npm install
+npm run dev
+```
+
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The API runs on `127.0.0.1:3210`. To change its port, set `DASHBOARD_PORT` before starting the API; update the Vite proxy in `vite.config.ts` to match.
+
+To build and run the production app:
+
+```powershell
+npm run build
+npm start
+```
+
+The production dashboard is available at [http://127.0.0.1:3210](http://127.0.0.1:3210).
+
+## Configure a server
+
+Choose a name, an existing absolute project-folder path, a server type, an IP address, and a port. Detected IPv4 addresses are offered alongside loopback; a valid IPv4 or IPv6 address can also be entered manually. Use **Suggest** to find an available port. Ports already assigned to another saved server are rejected.
+
+- **Static files** serves `index.html` from the selected folder and counts requests. For static projects, leaving the folder field automatically applies a detected `dist`, `build`, or `out` folder and suggests a project name and free port. Built assets are validated before the server starts. Non-root Vite asset base paths are redirected and mapped for local use.
+- **Node.js** starts the script and arguments with the current Node executable.
+- **PHP** starts PHP's built-in server. Add an optional router or script as its first argument.
+- **Python** starts `python` on Windows or `python3` on macOS and Linux, passing the listed script and arguments.
+- **Custom command** runs the selected executable with each argument passed separately. EasyHost never uses a shell to assemble the command.
+
+Enter command arguments one per line. Environment variables use one `KEY=value` pair per line. Auto-start applies to saved non-custom servers configured for loopback; network-bound and custom-command servers are skipped because they require confirmation.
+
+## Safety and privacy
+
+- The dashboard listens only on `127.0.0.1` and checks request `Host` and `Origin` headers, including WebSocket upgrades.
+- Static file paths are resolved inside the selected project folder. Requests that resolve through a symlink outside that folder are denied.
+- Starting custom commands, binding to a non-loopback address, and deleting a server require confirmation.
+- Processes are started with executable and argument arrays, with shell execution disabled.
+- API errors include corrective guidance where the issue is actionable. Settings remain on this machine. Logs are held in memory, capped, and cleared when EasyHost exits.
+
+## Vercel deployment
+
+Vercel Hobby can host the built Vite frontend, but it cannot run the complete EasyHost manager. The UI currently uses same-origin API and WebSocket paths, so deploying only the frontend does not connect it to your local EasyHost process. The manager also launches processes, reads project folders, and reports hardware on its own host; a Vercel deployment cannot access those resources on your computer.
+
+Vercel Functions can run an Express API, but they are bounded function invocations rather than a persistent local process manager. Their filesystem is read-only except for temporary instance-local `/tmp` storage, and function state is not shared reliably between instances. WebSockets are supported with Fluid Compute, but connections still end when a function reaches its duration limit and clients must reconnect. Making the full app remotely accessible would require a separately hosted, persistent backend with durable storage and authentication; do not expose the current local-only manager API publicly.
+
+See Vercel's current guidance for [Vite](https://vercel.com/docs/frameworks/frontend/vite), [Express](https://vercel.com/docs/frameworks/backend/express), [function filesystem support](https://vercel.com/docs/functions/runtimes#file-system-support), [function limits](https://vercel.com/docs/functions/limitations), and [WebSockets](https://vercel.com/docs/functions/websockets).
+
+## Tests and checks
+
+```powershell
+npm test
+npm run check
+npm run build
+```
+
+The dashboard reports CPU, memory, disk, network, OS, and uptime metrics. GPU utilization, memory, and temperature are shown when the operating system and graphics driver expose them; unsupported readings are marked unavailable rather than shown as zero. GPU telemetry refreshes at most every 15 seconds. Live dashboard telemetry updates every 5 seconds while a dashboard is connected, and hidden browser tabs disconnect to reduce background work.
+
+The interface supports narrow phone screens and larger touch targets. This release still runs the manager as a desktop Node.js process; a standalone Android package and Android-specific device statistics are not included yet. Per-process CPU and memory are shown for running child-process servers; static servers report request counts instead.
