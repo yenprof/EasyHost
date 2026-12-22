@@ -1,6 +1,6 @@
 # EasyHost
 
-EasyHost is a local dashboard for configuring, running, and monitoring development servers. Its API binds to `127.0.0.1`; server definitions and preferences are saved in `data/settings.json`.
+EasyHost is a local server manager for testing websites and development projects on your own device. It provides a dashboard for configuring, running, and monitoring development servers. Its API binds to `127.0.0.1`; server definitions and preferences are saved in `data/settings.json`.
 
 ## Requirements
 
