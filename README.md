@@ -65,3 +65,18 @@ npm run build
 The dashboard reports CPU, memory, disk, network, OS, and uptime metrics. GPU utilization, memory, and temperature are shown when the operating system and graphics driver expose them; unsupported readings are marked unavailable rather than shown as zero. GPU telemetry refreshes at most every 15 seconds. Live dashboard telemetry updates every 5 seconds while a dashboard is connected, and hidden browser tabs disconnect to reduce background work.
 
 The interface supports narrow phone screens and larger touch targets. This release still runs the manager as a desktop Node.js process; a standalone Android package and Android-specific device statistics are not included yet. Per-process CPU and memory are shown for running child-process servers; static servers report request counts instead.
+
+## Windows desktop app
+
+The Tauri wrapper provides a lightweight desktop window and bundles its own Node.js runtime and production dependencies, so users do not need Node.js installed. The installer uses the Windows WebView2 runtime, which is included with current Windows 10 and Windows 11 releases.
+
+To build the Windows setup executable on a Windows machine, install Node.js 22.12 or newer, Rust, and the Visual Studio C++ build tools, then run:
+
+```powershell
+npm install
+npm run desktop:build
+```
+
+The NSIS setup executable is written under `src-tauri/target/release/bundle/nsis/`. The build stages the app's production runtime locally; that generated runtime and the installer are excluded from Git. The packaged app stores its configuration in its per-user EasyHost app-data folder, separately from the development `data/settings.json`. Closing the desktop app stops its managed servers. The installer is unsigned, so Windows SmartScreen may show a warning until the app is code-signed.
+
+Use `npm run desktop:dev` to run the desktop window against the Vite development server.

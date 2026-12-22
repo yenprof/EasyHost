@@ -6,3 +6,6 @@ data/
 .env
 .env.*
 !.env.example
+src-tauri/runtime/
+src-tauri/target/
+src-tauri/gen/schemas/

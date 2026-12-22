@@ -2,7 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DEFAULT_SETTINGS, type AppSettings, type SavedState } from "./types.js";
 
-const dataDirectory = path.resolve(process.cwd(), "data");
+const configuredDataDirectory = process.env.EASYHOST_DATA_DIR?.trim();
+const dataDirectory = configuredDataDirectory
+  ? path.resolve(configuredDataDirectory)
+  : path.resolve(process.cwd(), "data");
 const stateFile = path.join(dataDirectory, "settings.json");
 
 export async function loadState(): Promise<SavedState> {

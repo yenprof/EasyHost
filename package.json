@@ -14,7 +14,11 @@
     "build": "npm run check && tsc -p tsconfig.server.json && vite build",
     "start": "node dist-server/index.js",
     "check": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.app.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "desktop:dev": "tauri dev",
+    "desktop:prepare": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-desktop.ps1",
+    "desktop:stage": "npm run build && npm run desktop:prepare",
+    "desktop:build": "tauri build"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -25,6 +29,7 @@
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",

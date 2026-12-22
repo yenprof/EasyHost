@@ -143,8 +143,9 @@ app.post("/api/servers/restart-all", asyncRoute(async (_req, res) => {
   res.json(results);
 }));
 
-const projectRoot = process.cwd();
-const clientBuild = path.join(projectRoot, "dist");
+const clientBuild = process.env.EASYHOST_WEB_ROOT?.trim()
+  ? path.resolve(process.env.EASYHOST_WEB_ROOT)
+  : path.join(process.cwd(), "dist");
 app.use(express.static(clientBuild));
 app.get("*", (req, res, next) => {
   if (req.path.startsWith("/api/") || req.path === "/ws") { next(); return; }
@@ -202,7 +203,9 @@ const statsTimer = setInterval(async () => {
 statsTimer.unref();
 
 httpServer.listen(port, "127.0.0.1", async () => {
-  console.log(`Local Server Manager is available at http://127.0.0.1:${port}`);
+  const address = httpServer.address();
+  const listeningPort = address && typeof address !== "string" ? address.port : port;
+  console.log(`EasyHost is available at http://127.0.0.1:${listeningPort}`);
   for (const server of manager.list().filter((item) => item.autoStart)) {
     if (server.type === "custom") {
       console.warn(`Auto-start skipped for "${server.name}": custom commands require confirmation.`);
