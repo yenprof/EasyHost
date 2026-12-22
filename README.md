@@ -98,3 +98,11 @@ npm run desktop:build
 The NSIS setup executable is written under `src-tauri/target/release/bundle/nsis/`. The build stages the app's production runtime locally; that generated runtime and the installer are excluded from Git. The packaged app stores its configuration in its per-user EasyHost app-data folder, separately from the development `data/settings.json`. Closing the desktop app stops its managed servers. The installer is unsigned, so Windows SmartScreen may show a warning until the app is code-signed.
 
 Use `npm run desktop:dev` to run the desktop window against the Vite development server.
+
+## Download
+
+| Platform | Download | Notes |
+| --- | --- | --- |
+| Windows 10/11 (x64) | [EasyHost 1.0.0 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.0/EasyHost_1.0.0_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
+
+The repository is private, so you must have access to `yenprof/EasyHost` to download this file. If the repository is made public later, the same link will be available to everyone.
