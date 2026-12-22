@@ -26,6 +26,32 @@ npm start
 
 The production dashboard is available at [http://127.0.0.1:3210](http://127.0.0.1:3210).
 
+## Editing the app
+
+This project is maintained in VS Code, but you do not need to be an expert coder to make small text or style changes. Open the project folder, press **Ctrl+Shift+F** to search for the text you want to change, and edit the source file listed below. Most wording shown in the interface is in `src/client/App.tsx`; validation and error messages may instead be in the server file that performs that action.
+
+| What you want to change | File to edit |
+| --- | --- |
+| Dashboard, Servers, Logs, and Settings text; buttons, forms, and dialogs | [`src/client/App.tsx`](./src/client/App.tsx) |
+| Browser tab title and page metadata | [`index.html`](./index.html) |
+| Colors, spacing, themes, and phone layouts | [`src/client/styles.css`](./src/client/styles.css) |
+| EasyHost logo | [`public/easyhost.svg`](./public/easyhost.svg) |
+| Frontend API requests and live connection | [`src/client/api.ts`](./src/client/api.ts) |
+| API routes, request handling, and WebSocket updates | [`src/server/index.ts`](./src/server/index.ts) |
+| Starting/stopping servers, commands, static files, and logs | [`src/server/manager.ts`](./src/server/manager.ts) |
+| Project-folder detection and setup recommendations | [`src/server/project-inspection.ts`](./src/server/project-inspection.ts) |
+| CPU, memory, disk, network, and GPU readings | [`src/server/stats.ts`](./src/server/stats.ts) |
+| Saved settings, defaults, and validation | [`src/server/state.ts`](./src/server/state.ts) and [`src/server/types.ts`](./src/server/types.ts) |
+| Desktop window and installer settings | [`src-tauri/tauri.conf.json`](./src-tauri/tauri.conf.json) |
+
+### A simple editing workflow
+
+1. Start the development app with `npm run dev` and open [http://127.0.0.1:5173](http://127.0.0.1:5173).
+2. Search for the existing wording, edit it in the source file, and save. Vite refreshes frontend changes; the API watcher restarts when server code changes.
+3. Before keeping a change, run `npm test` and `npm run check`. Run `npm run build` to confirm the production version builds.
+
+Edit files under `src/`, `public/`, and the project configuration. Do not edit `dist/`, `dist-server/`, `src-tauri/runtime/`, or `src-tauri/target/`; those are generated build outputs and will be replaced.
+
 ## Configure a server
 
 Choose a name, an existing absolute project-folder path, a server type, an IP address, and a port. Detected IPv4 addresses are offered alongside loopback; a valid IPv4 or IPv6 address can also be entered manually. Use **Suggest** to find an available port. Ports already assigned to another saved server are rejected.
