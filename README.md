@@ -103,6 +103,6 @@ Use `npm run desktop:dev` to run the desktop window against the Vite development
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows 10/11 (x64) | [EasyHost 1.0.0 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.0/EasyHost_1.0.0_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
+| Windows 10/11 (x64) | [EasyHost 1.0.1 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.1/EasyHost_1.0.1_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
 
 

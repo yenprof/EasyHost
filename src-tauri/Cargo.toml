@@ -1,6 +1,6 @@
 [package]
 name = "easyhost-desktop"
-version = "1.0.0"
+version = "1.0.1"
 description = "EasyHost local server manager"
 authors = ["EasyHost"]
 edition = "2021"

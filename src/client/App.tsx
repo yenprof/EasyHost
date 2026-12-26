@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { api, connectLive } from "./api";
 import type { AppSettings, DeviceStats, LogEntry, ManagedServer, Page, ProjectFolderInspection, ServerInput, ServerKind } from "./types";
+import packageInfo from "../../package.json";
 
 const EMPTY_SETTINGS: AppSettings = {
   maxSavedServers: 50,
@@ -251,7 +252,7 @@ export default function App() {
       </nav>
       <div className="sidebar-bottom">
         <div className="connection-state"><span className="live-dot" />Dashboard is local</div>
-        <div className="sidebar-version">EasyHost <span>v1.0</span></div>
+        <div className="sidebar-version">EasyHost <span>v{packageInfo.version}</span></div>
       </div>
     </>
   );
