@@ -1,25 +1,25 @@
 :root {
-  font-family: "Aptos", "Segoe UI", sans-serif;
-  color: #17231f;
-  background: #f2f5f2;
+  font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
+  color: #171918;
+  background: #f4f6f5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --canvas: #f2f5f2;
+  --canvas: #f4f6f5;
   --surface: #ffffff;
   --surface-soft: #f7f9f7;
   --surface-raised: #ffffff;
-  --text: #17231f;
-  --text-secondary: #53625c;
-  --text-muted: #687670;
-  --line: #e2e8e3;
-  --line-strong: #d3ddd6;
-  --sidebar: #17211d;
+  --text: #171918;
+  --text-secondary: #59615e;
+  --text-muted: #737b77;
+  --line: #e3e7e5;
+  --line-strong: #d5dbd8;
+  --sidebar: #171b19;
   --sidebar-line: #2b3932;
   --sidebar-muted: #a4b1a9;
-  --teal: #087c68;
-  --teal-bright: #13a287;
-  --teal-soft: #e0f3ed;
+  --teal: #087c70;
+  --teal-bright: #12a594;
+  --teal-soft: #e7f4f1;
   --amber: #ab6813;
   --amber-soft: #fff3dc;
   --red: #b43e35;
@@ -32,18 +32,18 @@
 }
 
 :root[data-theme="dark"] {
-  color: #e5eee9;
-  background: #111916;
-  --canvas: #111916;
-  --surface: #19221e;
-  --surface-soft: #202b25;
-  --surface-raised: #222d27;
-  --text: #e5eee9;
-  --text-secondary: #bac8c0;
-  --text-muted: #a1b0a7;
-  --line: #2c3932;
-  --line-strong: #3a4a41;
-  --sidebar: #101714;
+  color: #edf1ef;
+  background: #111313;
+  --canvas: #111313;
+  --surface: #181b1a;
+  --surface-soft: #202321;
+  --surface-raised: #232725;
+  --text: #edf1ef;
+  --text-secondary: #bdc7c2;
+  --text-muted: #9da7a2;
+  --line: #2a302e;
+  --line-strong: #39413e;
+  --sidebar: #0d0f0e;
   --sidebar-line: #293630;
   --sidebar-muted: #a4b1a9;
   --teal: #49c9a9;
@@ -251,7 +251,8 @@ a { color: inherit; }
 .table-server > .server-state-mark { margin-top: 5px; }
 .table-server > div { min-width: 0; }
 .table-server strong { display: block; overflow: hidden; color: var(--text); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.table-server > div > span { display: block; margin-top: 4px; overflow: hidden; color: var(--text-muted); font: 9px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.table-folder { display: block; max-width: 100%; margin-top: 4px; padding: 0; overflow: hidden; border: 0; color: var(--text-muted); background: transparent; font: 9px var(--mono); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.table-folder:hover { color: var(--teal); text-decoration: underline; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .table-address > span { display: block; color: var(--text); font: 10px var(--mono); overflow-wrap: anywhere; }
 .table-address > a { display: inline-flex; margin-top: 4px; color: var(--teal); }
@@ -338,6 +339,8 @@ a { color: inherit; }
 .input-with-icon { position: relative; }
 .input-with-icon svg { position: absolute; top: 11px; left: 9px; color: var(--text-muted); }
 .input-with-icon input { padding-left: 30px; }
+.folder-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.folder-browse { min-height: 36px !important; }
 .select-wrap { position: relative; }
 .select-wrap select { appearance: none; padding-right: 26px; }
 .select-wrap > svg { position: absolute; top: 11px; right: 9px; color: var(--text-muted); pointer-events: none; }

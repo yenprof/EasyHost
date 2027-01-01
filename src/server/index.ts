@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from "express";
 import http from "node:http";
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { WebSocket, WebSocketServer } from "ws";
 import { ServerManager, parseEnvText } from "./manager.js";
 import { inspectProjectFolder } from "./project-inspection.js";
@@ -30,6 +31,15 @@ app.post("/api/projects/inspect", asyncRoute(async (req, res) => {
   const folder = typeof req.body?.folder === "string" ? req.body.folder.trim() : "";
   if (!folder) throw new Error("Enter a project folder path to inspect.");
   res.json(await inspectProjectFolder(folder));
+}));
+app.post("/api/projects/select", asyncRoute(async (_req, res) => {
+  res.json({ folder: await selectProjectFolder() });
+}));
+app.post("/api/projects/open", asyncRoute(async (req, res) => {
+  const folder = typeof req.body?.folder === "string" ? req.body.folder.trim() : "";
+  if (!folder) throw new Error("Enter a project folder to open.");
+  await openProjectFolder(folder);
+  res.status(204).send();
 }));
 app.get("/api/servers", (_req, res) => res.json(manager.list()));
 app.get("/api/logs", (req, res) => {
@@ -264,6 +274,49 @@ function parseServer(value: unknown): Omit<ManagedServer, "id"> {
 
 function asyncRoute(handler: (req: express.Request, res: express.Response) => Promise<void>): express.RequestHandler {
   return (req, res, next) => { void handler(req, res).catch(next); };
+}
+
+function selectProjectFolder(): Promise<string | null> {
+  if (process.platform !== "win32") {
+    throw new Error("Native folder selection is currently available in the Windows desktop app.");
+  }
+  const script = [
+    "Add-Type -AssemblyName System.Windows.Forms",
+    "$dialog = New-Object System.Windows.Forms.FolderBrowserDialog",
+    "$dialog.Description = 'Select a project folder'",
+    "$dialog.ShowNewFolderButton = $false",
+    "if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($dialog.SelectedPath) }"
+  ].join("; ");
+  return new Promise((resolve, reject) => {
+    const child = spawn("powershell.exe", ["-NoProfile", "-STA", "-NonInteractive", "-Command", script], {
+      shell: false,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    let output = "";
+    let errorOutput = "";
+    child.stdout.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+    child.stderr.on("data", (chunk: Buffer) => { errorOutput += chunk.toString(); });
+    child.once("error", (error) => reject(new Error(`Could not open the folder picker: ${error.message}`)));
+    child.once("close", (code) => {
+      if (code !== 0) reject(new Error(errorOutput.trim() || "Could not open the folder picker."));
+      else resolve(output.trim() || null);
+    });
+  });
+}
+
+function openProjectFolder(folder: string): Promise<void> {
+  if (process.platform !== "win32") {
+    throw new Error("Opening folders in File Explorer is currently available in the Windows desktop app.");
+  }
+  return new Promise((resolve, reject) => {
+    const child = spawn("explorer.exe", [`/select,${folder}`], { shell: false, windowsHide: true });
+    child.once("error", (error) => reject(new Error(`Could not open File Explorer: ${error.message}`)));
+    child.once("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error("Could not open File Explorer."));
+    });
+  });
 }
 function readPort(value: string | undefined): number {
   const parsed = Number(value ?? "3210");

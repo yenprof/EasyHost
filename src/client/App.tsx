@@ -126,6 +126,13 @@ export default function App() {
       ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : settings.theme;
     document.documentElement.dataset.theme = theme;
+    if (settings.theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      document.documentElement.dataset.theme = media.matches ? "dark" : "light";
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
   }, [settings.theme]);
 
   const runningCount = servers.filter((server) => server.status === "running").length;
@@ -416,7 +423,6 @@ function ResourceMeter({ title, value, suffix, data, detail, icon, unavailableTe
 function ServerRow({ server, busy, onAction }: { server: ManagedServer; busy: boolean; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void }) {
   const running = server.status === "running";
   return <div className="server-row">
-    <span className={`server-state-mark ${server.status}`} aria-hidden="true" />
     <div className="server-row-main"><div className="server-name-line"><strong>{server.name}</strong><StatusBadge status={server.status} />
       {server.tags.slice(0, 2).map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
       <div className="server-meta"><span><FolderOpen size={13} />{server.folder}</span><span><Network size={13} />{formatAddress(server.ip, server.port)}</span>
@@ -467,10 +473,11 @@ function ServersPage({ servers, allCount, runningCount, filter, setFilter, busy,
     {servers.length ? <div className="servers-table">
       <div className="table-header"><span>Server</span><span>Address</span><span>Type</span><span>Runtime</span><span className="table-actions-label">Actions</span></div>
       {servers.map((server) => <div className="table-row" key={server.id}>
-        <div className="table-server"><span className={`server-state-mark ${server.status}`} /><div><strong>{server.name}</strong><span>{server.folder}</span>
+        <div className="table-server"><div><strong>{server.name}</strong><button className="table-folder" type="button" onClick={() => void api.openProjectFolder(server.folder)} title="Open folder in File Explorer">{server.folder}</button>
           <div className="tag-list">{server.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div></div></div>
-        <div className="table-address"><span>{formatAddress(server.ip, server.port)}</span>{server.status === "running" && <a href={serverUrl(server.ip, server.port)} target="_blank" rel="noreferrer" aria-label={`Open ${server.name}`}><ExternalLink size={13} /></a>}
-          {server.type === "static" && <small>{server.requestCount} requests</small>}</div>
+        <div className="table-address">{server.status === "running"
+          ? <a href={serverUrl(server.ip, server.port)} target="_blank" rel="noreferrer" aria-label={`Open ${server.name}`}>{formatAddress(server.ip, server.port)}<ExternalLink size={13} /></a>
+          : <span>{formatAddress(server.ip, server.port)}</span>}</div>
         <div className="table-type"><ServerTypeIcon type={server.type} /><span>{server.type}</span></div>
         <div className="table-runtime">{server.status === "running" ? <><StatusBadge status={server.status} /><span>{formatDuration(server.uptimeSeconds)}{server.pid !== null ? ` · PID ${server.pid}` : ""}</span>
           {server.cpuPercent !== null && <span>{server.cpuPercent}% CPU · {server.memoryBytes !== null ? formatBytes(server.memoryBytes) : "—"} RAM</span>}</> : <StatusBadge status={server.status} />}{server.error && <small className="server-error-text">{server.error}</small>}</div>
@@ -701,14 +708,16 @@ function ServerDialog({ server, addresses, onClose, onSave, onSuggestPort, busy 
         {formError && <div className="form-error" role="alert"><AlertTriangle size={16} />{formError}</div>}
         <div className="form-grid">
           <label className="form-field form-full"><span>Server name</span><input autoFocus maxLength={70} value={name} onChange={(event) => setName(event.target.value)} placeholder="Suggested from project name" /></label>
-          <label className="form-field form-full"><span>Project folder</span><div className="input-with-icon"><FolderOpen size={15} /><input required value={folder} onChange={(event) => { applyOnInspection.current = false; setFormError(""); setFolder(event.target.value); }} onBlur={() => {
+          <label className="form-field form-full"><span>Project folder</span><div className="folder-picker"><div className="input-with-icon"><FolderOpen size={15} /><input required value={folder} onChange={(event) => { applyOnInspection.current = false; setFormError(""); setFolder(event.target.value); }} onBlur={() => {
             if (type !== "static") return;
             if (folderInspection?.state === "ready" && folderInspection.folder === folder.trim() && folderInspection.result.recommendation) {
               void applyRecommendedSetup(folderInspection.result, folder.trim());
             } else {
               applyOnInspection.current = true;
             }
-          }} placeholder={navigator.platform.startsWith("Win") ? "C:\\Projects\\my-site" : "/Users/me/projects/my-site"} /></div><small>Use an absolute path. EasyHost will suggest and apply a setup when you leave this field.</small></label>
+          }} placeholder={navigator.platform.startsWith("Win") ? "C:\\Projects\\my-site" : "/Users/me/projects/my-site"} /></div><button type="button" className="button button-secondary folder-browse" onClick={() => void api.selectProjectFolder().then((result) => {
+            if (result.folder) { applyOnInspection.current = false; setFormError(""); setFolder(result.folder); }
+          }).catch((error: unknown) => setFormError(error instanceof Error ? error.message : "Could not open the folder picker."))}><FolderOpen size={15} />Browse</button></div><small>Choose a folder, or enter an absolute path. EasyHost will suggest a setup automatically.</small></label>
           {folderInspection?.state === "loading" && <div className="folder-inspection is-pending" role="status"><LoaderCircle size={14} className="spin" /><span>Checking project files…</span></div>}
           {folderInspection?.state === "error" && <div className="folder-inspection is-error" role="alert"><AlertTriangle size={15} /><span>{folderInspection.message}</span></div>}
           {folderInspection?.state === "ready" && <div className={`folder-inspection ${folderInspection.result.recommendation ? "needs-action" : "is-ready"}`} role="status">

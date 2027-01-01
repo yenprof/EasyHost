@@ -29,6 +29,10 @@ export const api = {
   servers: () => request<ManagedServer[]>("/api/servers"),
   inspectProjectFolder: (folder: string) =>
     request<ProjectFolderInspection>("/api/projects/inspect", { method: "POST", body: JSON.stringify({ folder }) }),
+  selectProjectFolder: () =>
+    request<{ folder: string | null }>("/api/projects/select", { method: "POST" }),
+  openProjectFolder: (folder: string) =>
+    request<void>("/api/projects/open", { method: "POST", body: JSON.stringify({ folder }) }),
   logs: () => request<LogEntry[]>("/api/logs"),
   settings: () => request<AppSettings>("/api/settings"),
   stats: () => request<DeviceStats>("/api/stats"),

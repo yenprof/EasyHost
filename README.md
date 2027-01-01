@@ -56,6 +56,7 @@ Edit files under `src/`, `public/`, and the project configuration. Do not edit `
 
 Choose a name, an existing absolute project-folder path, a server type, an IP address, and a port. Detected IPv4 addresses are offered alongside loopback; a valid IPv4 or IPv6 address can also be entered manually. Use **Suggest** to find an available port. Ports already assigned to another saved server are rejected.
 
+- **Folder selection** use **Browse** to open a native Windows folder picker. A saved folder can also be opened directly in File Explorer by selecting the folder path.
 - **Static files** serves `index.html` from the selected folder and counts requests. For static projects, leaving the folder field automatically applies a detected `dist`, `build`, or `out` folder and suggests a project name and free port. Built assets are validated before the server starts. Non-root Vite asset base paths are redirected and mapped for local use.
 - **Node.js** starts the script and arguments with the current Node executable.
 - **PHP** starts PHP's built-in server. Add an optional router or script as its first argument.
@@ -99,10 +100,20 @@ The NSIS setup executable is written under `src-tauri/target/release/bundle/nsis
 
 Use `npm run desktop:dev` to run the desktop window against the Vite development server.
 
+## What's new in 1.0.2
+
+- Refined the desktop interface with neutral light and dark themes, a consistent teal accent, and improved spacing and status presentation.
+- Added a system theme mode that follows the Windows appearance setting.
+- Added native Windows folder selection and direct File Explorer actions for saved project folders.
+- Made running local server addresses directly clickable.
+- Removed redundant static-server status markers and other duplicated indicators.
+- Updated the Windows application and installer icons to the supplied EasyHost logo.
+- Updated the Windows release metadata and README download links to version 1.0.2.
+
 ## Download
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows 10/11 (x64) | [EasyHost 1.0.1 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.1/EasyHost_1.0.1_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
+| Windows 10/11 (x64) | [EasyHost 1.0.2 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.2/EasyHost_1.0.2_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
 
 
