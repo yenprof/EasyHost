@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   Activity, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Box, Check, ChevronDown,
   CircleHelp, Clock3, Copy, Cpu, Database, ExternalLink, FileCode2, FolderOpen,
@@ -43,6 +45,11 @@ export default function App() {
   const notify = useCallback((text: string, error = false) => {
     setToast({ text, error });
   }, []);
+  const openServerInBrowser = useCallback((url: string) => {
+    void openUrl(url).catch((error: unknown) => {
+      notify(error instanceof Error ? `Could not open server in your browser: ${error.message}` : "Could not open server in your browser.", true);
+    });
+  }, [notify]);
 
   const refresh = useCallback(async () => {
     try {
@@ -286,13 +293,14 @@ export default function App() {
           {page === "dashboard" && <Dashboard
             servers={servers} stats={stats} history={history} settings={settings} loading={loading}
             liveConnected={liveConnected} livePaused={livePaused}
-            onNavigate={setPage} onAdd={() => setDialog("new")} onAction={performAction} busy={busy}
+            onNavigate={setPage} onAdd={() => setDialog("new")} onAction={performAction}
+            onOpenServer={openServerInBrowser} busy={busy}
           />}
           {page === "servers" && <ServersPage
             servers={filteredServers} allCount={servers.length} runningCount={runningCount}
             filter={filter} setFilter={setFilter} busy={busy} onAdd={() => setDialog("new")}
             onEdit={(server) => setDialog(server)} onAction={performAction} onDuplicate={duplicateServer}
-            onDelete={deleteServer} onRunAll={runAll}
+            onDelete={deleteServer} onRunAll={runAll} onOpenServer={openServerInBrowser}
           />}
           {page === "logs" && <LogsPage
             logs={visibleLogs} servers={servers} logServer={logServer} setLogServer={setLogServer}
@@ -318,8 +326,8 @@ export default function App() {
   );
 }
 
-function Dashboard({ servers, stats, history, settings, loading, liveConnected, livePaused, onNavigate, onAdd, onAction, busy }:
-  { servers: ManagedServer[]; stats: DeviceStats | null; history: DeviceStats[]; settings: AppSettings; loading: boolean; liveConnected: boolean; livePaused: boolean; onNavigate: (page: Page) => void; onAdd: () => void; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void; busy: string | null }) {
+function Dashboard({ servers, stats, history, settings, loading, liveConnected, livePaused, onNavigate, onAdd, onAction, onOpenServer, busy }:
+  { servers: ManagedServer[]; stats: DeviceStats | null; history: DeviceStats[]; settings: AppSettings; loading: boolean; liveConnected: boolean; livePaused: boolean; onNavigate: (page: Page) => void; onAdd: () => void; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void; onOpenServer: (url: string) => void; busy: string | null }) {
   const running = servers.filter((server) => server.status === "running");
   const recent = [...servers].filter((server) => server.status === "error").slice(0, 3);
   const hasAlert = !!stats && (stats.cpu.overall >= settings.alerts.cpuPercent ||
@@ -350,7 +358,7 @@ function Dashboard({ servers, stats, history, settings, loading, liveConnected, 
         /> : <div className="server-list">
           {servers.slice(0, 6).map((server) => <ServerRow key={server.id} server={server}
             busy={busy === `${server.id}:start` || busy === `${server.id}:stop` || busy === `${server.id}:restart`}
-            onAction={onAction} />)}
+            onAction={onAction} onOpenServer={onOpenServer} />)}
         </div>}
       </div>
       <div className="panel machine-panel">
@@ -420,7 +428,7 @@ function ResourceMeter({ title, value, suffix, data, detail, icon, unavailableTe
     {detail && <div className="resource-detail">{detail}</div>}</div>;
 }
 
-function ServerRow({ server, busy, onAction }: { server: ManagedServer; busy: boolean; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void }) {
+function ServerRow({ server, busy, onAction, onOpenServer }: { server: ManagedServer; busy: boolean; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void; onOpenServer: (url: string) => void }) {
   const running = server.status === "running";
   return <div className="server-row">
     <div className="server-row-main"><div className="server-name-line"><strong>{server.name}</strong><StatusBadge status={server.status} />
@@ -434,7 +442,13 @@ function ServerRow({ server, busy, onAction }: { server: ManagedServer; busy: bo
       {server.error && <div className="server-error-text">{server.error}</div>}
     </div>
     <div className="server-row-actions">
-      {running && <a className="icon-button link-icon" href={serverUrl(server.ip, server.port)} target="_blank" rel="noreferrer" aria-label={`Open ${server.name}`}><ExternalLink size={15} /></a>}
+      {running && <a className="icon-button link-icon" href={serverUrl(server.ip, server.port)} target="_blank" rel="noreferrer" aria-label={`Open ${server.name}`}
+        onClick={(event) => {
+          if (isTauri()) {
+            event.preventDefault();
+            onOpenServer(serverUrl(server.ip, server.port));
+          }
+        }}><ExternalLink size={15} /></a>}
       <button className={`icon-button run-button ${running ? "running" : ""}`} disabled={busy}
         aria-label={running ? `Stop ${server.name}` : `Start ${server.name}`}
         onClick={() => onAction(server, running ? "stop" : "start")}>
@@ -449,8 +463,8 @@ function StatusBadge({ status }: { status: ManagedServer["status"] }) {
   return <span className={`status-badge ${status}`}><span />{label}</span>;
 }
 
-function ServersPage({ servers, allCount, runningCount, filter, setFilter, busy, onAdd, onEdit, onAction, onDuplicate, onDelete, onRunAll }:
-  { servers: ManagedServer[]; allCount: number; runningCount: number; filter: string; setFilter: (value: string) => void; busy: string | null; onAdd: () => void; onEdit: (server: ManagedServer) => void; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void; onDuplicate: (server: ManagedServer) => void; onDelete: (server: ManagedServer) => void; onRunAll: (action: "start" | "stop" | "restart") => void }) {
+function ServersPage({ servers, allCount, runningCount, filter, setFilter, busy, onAdd, onEdit, onAction, onDuplicate, onDelete, onRunAll, onOpenServer }:
+  { servers: ManagedServer[]; allCount: number; runningCount: number; filter: string; setFilter: (value: string) => void; busy: string | null; onAdd: () => void; onEdit: (server: ManagedServer) => void; onAction: (server: ManagedServer, action: "start" | "stop" | "restart") => void; onDuplicate: (server: ManagedServer) => void; onDelete: (server: ManagedServer) => void; onRunAll: (action: "start" | "stop" | "restart") => void; onOpenServer: (url: string) => void }) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   return <>
     <div className="page-heading"><div><h1>Servers</h1><p>Configure and run local development environments.</p></div>
@@ -476,7 +490,13 @@ function ServersPage({ servers, allCount, runningCount, filter, setFilter, busy,
         <div className="table-server"><div><strong>{server.name}</strong><button className="table-folder" type="button" onClick={() => void api.openProjectFolder(server.folder)} title="Open folder in File Explorer">{server.folder}</button>
           <div className="tag-list">{server.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div></div></div>
         <div className="table-address">{server.status === "running"
-          ? <a href={serverUrl(server.ip, server.port)} target="_blank" rel="noreferrer" aria-label={`Open ${server.name}`}>{formatAddress(server.ip, server.port)}<ExternalLink size={13} /></a>
+          ? <a href={serverUrl(server.ip, server.port)} target="_blank" rel="noreferrer" aria-label={`Open ${server.name}`}
+            onClick={(event) => {
+              if (isTauri()) {
+                event.preventDefault();
+                onOpenServer(serverUrl(server.ip, server.port));
+              }
+            }}>{formatAddress(server.ip, server.port)}<ExternalLink size={13} /></a>
           : <span>{formatAddress(server.ip, server.port)}</span>}</div>
         <div className="table-type"><ServerTypeIcon type={server.type} /><span>{server.type}</span></div>
         <div className="table-runtime">{server.status === "running" ? <><StatusBadge status={server.status} /><span>{formatDuration(server.uptimeSeconds)}{server.pid !== null ? ` · PID ${server.pid}` : ""}</span>

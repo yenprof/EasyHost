@@ -28,6 +28,10 @@
       "runtime/": "runtime/"
     },
     "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      },
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
       }

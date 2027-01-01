@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use std::{
     fs,
     io::{Read, Write},
@@ -8,7 +10,13 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+
 use tauri::{path::BaseDirectory, Manager, RunEvent};
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 struct BackendProcess {
     child: Mutex<Child>,
@@ -17,6 +25,7 @@ struct BackendProcess {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let (url, backend) = if cfg!(debug_assertions) {
                 (
@@ -92,7 +101,8 @@ fn start_backend(app: &tauri::App) -> Result<BackendProcess, String> {
     fs::create_dir_all(&data_directory)
         .map_err(|error| format!("Could not create EasyHost's settings folder: {error}"))?;
     let port = reserve_port()?;
-    let mut child = Command::new(node)
+    let mut command = Command::new(node);
+    command
         .arg(server)
         .current_dir(&runtime)
         .env("DASHBOARD_PORT", port.to_string())
@@ -100,7 +110,10 @@ fn start_backend(app: &tauri::App) -> Result<BackendProcess, String> {
         .env("EASYHOST_WEB_ROOT", web_root)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+    let mut child = command
         .spawn()
         .map_err(|error| format!("Could not start EasyHost's local service: {error}"))?;
 
