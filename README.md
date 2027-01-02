@@ -98,22 +98,22 @@ npm run desktop:build
 
 The NSIS setup executable is written under `src-tauri/target/release/bundle/nsis/`. The build stages the app's production runtime locally; that generated runtime and the installer are excluded from Git. The packaged app stores its configuration in its per-user EasyHost app-data folder, separately from the development `data/settings.json`. Closing the desktop app stops its managed servers. The installer is unsigned, so Windows SmartScreen may show a warning until the app is code-signed.
 
-Use `npm run desktop:dev` to run the desktop window against the Vite development server; its development command window remains visible for logs.
+Use `npm run desktop:dev` to run the desktop window against the Vite development server; its development command window remains visible for logs. In the desktop app, selecting the address of a running server opens it in your system's default browser.
 
-## What's new in 1.0.2
+## What's new in 1.0.3
 
-- Refined the desktop interface with neutral light and dark themes, a consistent teal accent, and improved spacing and status presentation.
-- Added a system theme mode that follows the Windows appearance setting.
-- Added native Windows folder selection and direct File Explorer actions for saved project folders.
-- Made running local server addresses directly clickable.
-- Removed redundant static-server status markers and other duplicated indicators.
-- Updated the Windows application and installer icons to the supplied EasyHost logo.
-- Updated the Windows release metadata and README download links to version 1.0.2.
+- Redesigned the interface with a high-contrast monochrome look, restrained teal status accents, and consistent light and dark themes.
+- Updated the EasyHost logo, favicon, and desktop app/installer icons, and synchronized browser theme colors with the active theme.
+- Simplified the dashboard and sidebar by removing the telemetry update label and the redundant local-status footer.
+- Made the top-bar "Local only" dot light up only while at least one server is running.
+- Opened running server addresses in the system default browser from the Windows desktop app.
+- Removed the release console window and applied the EasyHost icon to the Windows installer and uninstaller.
+- Updated version metadata and download links to 1.0.3.
 
 ## Download
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows 10/11 (x64) | [EasyHost 1.0.2 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.2/EasyHost_1.0.2_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
+| Windows 10/11 (x64) | [EasyHost 1.0.3 installer](https://github.com/yenprof/EasyHost/releases/download/v1.0.3/EasyHost_1.0.3_x64-setup.exe) | Includes Node.js. WebView2 may be downloaded by the installer if it is missing. |
 
 
