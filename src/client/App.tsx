@@ -129,15 +129,18 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [toast]);
   useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const applyTheme = (theme: "light" | "dark") => {
+      document.documentElement.dataset.theme = theme;
+      meta?.setAttribute("content", theme === "dark" ? "#090909" : "#f5f5f5");
+    };
     const theme = settings.theme === "system"
       ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : settings.theme;
-    document.documentElement.dataset.theme = theme;
+    applyTheme(theme);
     if (settings.theme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      document.documentElement.dataset.theme = media.matches ? "dark" : "light";
-    };
+    const onChange = () => applyTheme(media.matches ? "dark" : "light");
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, [settings.theme]);
@@ -265,7 +268,6 @@ export default function App() {
         ))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="connection-state"><span className="live-dot" />Dashboard is local</div>
         <div className="sidebar-version">EasyHost <span>v{packageInfo.version}</span></div>
       </div>
     </>
@@ -281,7 +283,7 @@ export default function App() {
           <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={19} /></button>
           <div className="breadcrumb"><span>EasyHost</span><span className="crumb-slash">/</span><strong>{pageTitles[page]}</strong></div>
           <div className="topbar-right">
-            <span className="local-indicator"><span className="live-dot" />Local only</span>
+            <span className={`local-indicator ${runningCount > 0 ? "active" : ""}`}><span className="live-dot" />Local only</span>
             <button className="icon-button theme-toggle" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
               onClick={() => { const theme = resolvedTheme === "dark" ? "light" : "dark"; void savePreferences({ ...settings, theme }); }}>
               {resolvedTheme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
@@ -336,7 +338,7 @@ function Dashboard({ servers, stats, history, settings, loading, liveConnected, 
   return <>
     <div className="page-heading">
       <div><h1>Dashboard</h1><p>Your local services and machine health, in one place.</p></div>
-      <div className="heading-actions"><span className="updated-note">{stats ? `Updated ${relativeTime(stats.timestamp)}` : "Waiting for telemetry"}</span>
+      <div className="heading-actions">
         <button className="button button-primary" onClick={onAdd}><Plus size={16} />Add server</button></div>
     </div>
     {hasAlert && <div className="alert-banner"><AlertTriangle size={18} /><div><strong>Resource threshold reached</strong><span>Review current device usage and your alert limits in Settings.</span></div>
@@ -344,7 +346,7 @@ function Dashboard({ servers, stats, history, settings, loading, liveConnected, 
     <section className="summary-grid" aria-label="Server summary">
       <SummaryCard label="Running" value={String(running.length).padStart(2, "0")} caption={`of ${servers.length} configured`} accent="teal" icon={<Radio size={17} />} />
       <SummaryCard label="Stopped" value={String(servers.filter((server) => server.status === "stopped").length).padStart(2, "0")} caption="ready when you are" icon={<Pause size={17} />} />
-      <SummaryCard label="Needs attention" value={String(servers.filter((server) => server.status === "error").length).padStart(2, "0")} caption="server errors" accent="amber" icon={<AlertTriangle size={17} />} />
+      <SummaryCard label="Needs attention" value={String(servers.filter((server) => server.status === "error").length).padStart(2, "0")} caption="server errors" icon={<AlertTriangle size={17} />} />
       <SummaryCard label="Saved servers" value={String(servers.length).padStart(2, "0")} caption={`${settings.maxSavedServers - servers.length} slots available`} icon={<Database size={17} />} />
     </section>
     <section className="dashboard-main-grid">
@@ -797,10 +799,6 @@ function formatDuration(seconds: number): string {
   const minutes = Math.floor((seconds % 3600) / 60);
   const remain = Math.floor(seconds % 60);
   return days ? `${days}d ${hours}h` : hours ? `${hours}h ${minutes}m` : minutes ? `${minutes}m ${remain}s` : `${remain}s`;
-}
-function relativeTime(timestamp: number): string {
-  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  return seconds < 4 ? "just now" : `${seconds}s ago`;
 }
 function sparkline(values: number[]): string {
   if (values.length < 2) return "M 0 20 L 100 20";
